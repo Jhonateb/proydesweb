@@ -40,24 +40,25 @@ Sigue estos pasos para poner en marcha el proyecto en tu máquina local.
 
 1. Configuración del Backend
 # 1. Clona el repositorio
-git clone [URL_DE_TU_REPOSITORIO]
-cd restaurante-delfines-backend
+git clone https://github.com/Jhonateb/proydesweb.git
+
+pon: cd restaurante-delfines-backend
 
 # 2. Instala las dependencias
 npm install
 
 # 3. Configura la base de datos
-#    - Abre pgAdmin y crea una nueva base de datos vacía.
-#    - Por ejemplo, puedes llamarla: restaurante_delfines_db
+ - Abre pgAdmin y crea una nueva base de datos vacía.
+- Por ejemplo, puedes llamarla: restaurante_delfines_db
 
 # 4. Configura las variables de entorno
 #    - Copia el archivo .env.example y renómbralo a .env
 cp .env.example .env
 
-#    - Abre el nuevo archivo .env y rellena tus credenciales de PostgreSQL.
-#      DB_USERNAME=tu_usuario_de_postgres
-#      DB_PASSWORD=tu_contraseña_secreta
-#      DB_DATABASE=restaurante_delfines_db
+- Abre el nuevo archivo .env y rellena tus credenciales de PostgreSQL.
+      DB_USERNAME=tu_usuario_de_postgres
+      DB_PASSWORD=tu_contraseña_secreta
+      DB_DATABASE=restaurante_delfines_db
 
 # 5. Inicia el servidor del backend
 npm run start:dev
