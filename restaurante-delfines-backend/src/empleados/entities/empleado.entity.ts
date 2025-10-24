@@ -1,15 +1,15 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 
-// Definimos los roles que pueden existir en el sistema
 export enum EmpleadoRol {
   ADMIN = 'Administrador',
   MESERO = 'Mesero',
   COCINERO = 'Cocinero',
+  CAJERO = 'Cajero',
 }
 
-@Entity('empleados') // Esto le dice a TypeORM que esta clase es una tabla llamada 'empleados'
+@Entity('empleados')
 export class Empleado {
-  @PrimaryGeneratedColumn('uuid') // Generará un ID único de tipo UUID
+  @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
@@ -22,18 +22,18 @@ export class Empleado {
   })
   rol: EmpleadoRol;
 
-  @Column({ type: 'varchar', length: 6, unique: true, nullable: false })
-  pin: string;
+  @Column({ type: 'varchar', length: 50, unique: true, nullable: false })
+  usuario: string;
 
-  @Column({ type: 'boolean', default: true }) // Para saber si el empleado está activo o no
+  @Column({ type: 'varchar', length: 255, nullable: false })
+  password_hash: string;
+
+  @Column({ type: 'boolean', default: true })
   isActive: boolean;
 
-  @CreateDateColumn() // Se llena automáticamente al crear
+  @CreateDateColumn()
   createdAt: Date;
-  
-  @UpdateDateColumn() // Se actualiza automáticamente al modificar
-  updatedAt: Date;
 
-  // NOTA: Las relaciones con 'Orden' y 'Asistencia' las añadiremos más adelante
-  // cuando creemos esos módulos, para no generar errores ahora.
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

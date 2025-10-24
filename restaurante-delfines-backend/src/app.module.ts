@@ -20,6 +20,7 @@ import { Mesa } from './mesas/entities/mesa.entity';
 import { MenuItem } from './menu/entities/menu-item.entity';
 import { Orden } from './ordenes/entities/ordene.entity';
 import { DetalleOrden } from './ordenes/entities/detalle-orden.entity';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { DetalleOrden } from './ordenes/entities/detalle-orden.entity';
     MesasModule,
     MenuModule,
     OrdenesModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

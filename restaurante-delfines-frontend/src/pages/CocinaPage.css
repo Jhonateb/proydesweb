@@ -1,0 +1,115 @@
+.cocina-container {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  min-height: 100vh;
+  padding: 2rem;
+  font-family: "Poppins", sans-serif;
+}
+
+.cocina-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.cocina-header h2 {
+  font-size: 2rem;
+  color: #5eead4;
+  margin-bottom: 0.5rem;
+}
+
+.cocina-header p {
+  color: #94a3b8;
+}
+
+.loading-text {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 1.2rem;
+}
+
+.error-msg {
+  text-align: center;
+  color: #f87171;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.no-ordenes {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #a1a1aa;
+  margin-top: 4rem;
+}
+
+.cocina-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+  justify-content: center;
+}
+
+.ticket-orden {
+  background-color: #1e293b;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.ticket-orden:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.ticket-header h3 {
+  color: #5eead4;
+  margin: 0;
+}
+
+.hora {
+  font-size: 0.9rem;
+  color: #a5b4fc;
+}
+
+.detalle-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem 0;
+}
+
+.detalle-lista li {
+  background-color: #0f172a;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 1rem;
+  display: flex;
+  justify-content: space-between;
+  color: #f1f5f9;
+}
+
+.ticket-footer {
+  text-align: center;
+}
+
+.btn-servida {
+  background-color: #5eead4;
+  color: #0f172a;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.btn-servida:hover {
+  background-color: #2dd4bf;
+}

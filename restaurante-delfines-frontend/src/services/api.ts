@@ -1,12 +1,17 @@
 import axios from 'axios';
 
-// Creamos una instancia de axios con la configuración base
 const apiClient = axios.create({
-  // La URL base de nuestro backend
-  baseURL: 'http://localhost:3001', 
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: 'http://localhost:3001',
+  headers: { 'Content-Type': 'application/json' },
+});
+
+// Interceptor: agrega el token a las cabeceras si existe
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 export default apiClient;
