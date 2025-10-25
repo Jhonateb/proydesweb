@@ -4,4 +4,5 @@ export interface MenuItem {
   descripcion?: string;
   precio: number;
   tipo: 'Comida' | 'Bebida';
+  categoria: string;
 }

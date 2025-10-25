@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import apiClient from '../services/api';
 import './CocinaPage.css';
 
-// Definimos la interfaz de la orden
 interface OrdenConDetalles {
   id: string;
   fechaHora: string;
@@ -24,7 +23,7 @@ export function CocinaPage() {
     try {
       const response = await apiClient.get<OrdenConDetalles[]>('/ordenes/activas');
       setOrdenesActivas(response.data);
-    } catch (err) {
+    } catch {
       setError('No se pudieron cargar las órdenes activas.');
     } finally {
       setCargando(false);
@@ -33,7 +32,7 @@ export function CocinaPage() {
 
   useEffect(() => {
     fetchOrdenes();
-    const intervalId = setInterval(fetchOrdenes, 30000); // Actualiza cada 30 segundos
+    const intervalId = setInterval(fetchOrdenes, 30000);
     return () => clearInterval(intervalId);
   }, []);
 
@@ -65,9 +64,7 @@ export function CocinaPage() {
             <div key={orden.id} className="ticket-orden">
               <div className="ticket-header">
                 <h3>Mesa #{orden.mesa.numeroDeMesa}</h3>
-                <p className="hora">
-                  🕒 {new Date(orden.fechaHora).toLocaleTimeString()}
-                </p>
+                <p className="hora">🕒 {new Date(orden.fechaHora).toLocaleTimeString()}</p>
               </div>
 
               <ul className="detalle-lista">
@@ -79,10 +76,7 @@ export function CocinaPage() {
               </ul>
 
               <div className="ticket-footer">
-                <button
-                  className="btn-servida"
-                  onClick={() => handleMarcarComoServida(orden.id)}
-                >
+                <button className="btn-servida" onClick={() => handleMarcarComoServida(orden.id)}>
                   ✅ Marcar como Servida
                 </button>
               </div>

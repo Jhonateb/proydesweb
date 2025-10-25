@@ -75,6 +75,7 @@ function App() {
               <Link to="/ordenes">Toma de Orden</Link>
               <Link to="/cocina">Vista de Cocina</Link>
               <Link to="/admin">Administración</Link>
+              <Link to="/cobros">Órdenes por Cobrar</Link>
             </>
           )}
 
