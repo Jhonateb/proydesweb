@@ -72,8 +72,8 @@ export function GestionEmpleados() {
         {empleados.map((empleado) => (
           <li key={empleado.id}>
             <strong>{empleado.nombreCompleto}</strong> - {empleado.rol}
-            <button onClick={() => setEmpleadoAEditar(empleado)}>Editar</button>
-            <button onClick={() => handleDelete(empleado.id)}>Eliminar</button>
+            <button onClick={() => setEmpleadoAEditar(empleado)} className="btn btn-secondary" style={{ marginLeft: '10px' }}>Editar</button>
+            <button onClick={() => handleDelete(empleado.id)} className="btn btn-danger" style={{ marginLeft: '5px' }}>Eliminar</button>
           </li>
         ))}
       </ul>

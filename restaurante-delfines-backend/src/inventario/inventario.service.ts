@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { CreateInsumoDto } from './dto/create-insumo.dto';
 import { UpdateInsumoDto } from './dto/update-insumo.dto';
 import { Insumo } from './entities/insumo.entity';
+import { AgregarStockDto } from './dto/agregar-stock.dto';
 
 @Injectable()
 export class InventarioService {
@@ -52,4 +53,24 @@ export class InventarioService {
     await this.insumoRepository.save(insumo);
     return { message: `El insumo con ID '${id}' ha sido desactivado.` };
   }
+ // En: src/inventario/inventario.service.ts
+// (Asegúrate de importar NotFoundException de @nestjs/common también)
+
+async agregarStock(agregarStockDto: AgregarStockDto) {
+  const { insumoId, cantidadComprada } = agregarStockDto;
+
+  // 1. Encontrar el insumo
+  //    (Usamos 'this.insumoRepository' en lugar de 'this.inventarioRepository')
+  const insumo = await this.insumoRepository.findOneBy({ id: insumoId });
+  if (!insumo) {
+    throw new NotFoundException(`Insumo con ID '${insumoId}' no encontrado.`);
+  }
+
+  // 2. Sumar la cantidad
+  insumo.cantidadEnStock = Number(insumo.cantidadEnStock) + Number(cantidadComprada);
+
+  // 3. Guardar y devolver el insumo actualizado
+  //    (Usamos 'this.insumoRepository' en lugar de 'this.inventarioRepository')
+  return this.insumoRepository.save(insumo);
+}
 }

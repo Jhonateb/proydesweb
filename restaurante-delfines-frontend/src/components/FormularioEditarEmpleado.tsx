@@ -64,8 +64,8 @@ export function FormularioEditarEmpleado({ empleadoAEditar, onEmpleadoActualizad
           <input type="password" value={pin} onChange={(e) => setPin(e.target.value)} minLength={4} maxLength={6} />
         </label>
       </div>
-      <button type="submit">Guardar Cambios</button>
-      <button type="button" onClick={onCancelar}>Cancelar</button>
+      <button type="submit" className="btn btn-primary">Guardar Cambios</button>
+      <button type="button" onClick={onCancelar} className="btn btn-secondary" style={{ marginLeft: '10px' }}>Cancelar</button>
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
     </form>
   );

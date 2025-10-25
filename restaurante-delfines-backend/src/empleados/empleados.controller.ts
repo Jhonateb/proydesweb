@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { EmpleadosService } from './empleados.service';
 import { CreateEmpleadoDto } from './dto/create-empleado.dto';
 import { UpdateEmpleadoDto } from './dto/update-empleado.dto'; // <-- IMPORTAR DTO
+import { LoginDto } from './dto/login.dto'; // <-- IMPORTAR DTO
 
 @Controller('empleados')
 export class EmpleadosController {
@@ -11,6 +12,11 @@ export class EmpleadosController {
   create(@Body() createEmpleadoDto: CreateEmpleadoDto) {
     return this.empleadosService.create(createEmpleadoDto);
   }
+@Post('login')
+  login(@Body() loginDto: LoginDto) {
+    return this.empleadosService.loginByPin(loginDto);
+  }
+  // -------------------------------------
 
   @Get()
   findAll() {

@@ -5,6 +5,7 @@ export enum EmpleadoRol {
   ADMIN = 'Administrador',
   MESERO = 'Mesero',
   COCINERO = 'Cocinero',
+  CAJERO = 'Cajero',
 }
 
 @Entity('empleados') // Esto le dice a TypeORM que esta clase es una tabla llamada 'empleados'

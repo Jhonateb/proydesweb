@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, ConflictException } from '@nestjs/common
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateEmpleadoDto } from './dto/create-empleado.dto';
+import { LoginDto } from './dto/login.dto';
 import { Empleado } from './entities/empleado.entity';
 import { UpdateEmpleadoDto } from './dto/update-empleado.dto';
 
@@ -64,4 +65,25 @@ export class EmpleadosService {
     await this.empleadoRepository.save(empleado);
     return { message: `Empleado con ID '${id}' ha sido desactivado.` };
   }
+  // ... (dentro de la clase EmpleadosService)
+
+  async loginByPin(loginDto: LoginDto) {
+    // Buscamos un empleado que tenga ese PIN y que esté activo
+    const empleado = await this.empleadoRepository.findOneBy({ 
+      pin: loginDto.pin, 
+      isActive: true 
+    });
+
+    if (!empleado) {
+      // Si no se encuentra, lanzamos un error de No Autorizado
+      throw new NotFoundException(`PIN incorrecto o empleado inactivo.`);
+    }
+
+    // Si se encuentra, devolvemos los datos del empleado
+    // (Omitimos el PIN por seguridad)
+    const { pin, ...datosDelEmpleado } = empleado;
+    return datosDelEmpleado;
+  }
+
+// ... (Aquí va el último '}' de la clase)
 }

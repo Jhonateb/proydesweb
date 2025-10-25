@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { InventarioService } from './inventario.service';
 import { CreateInsumoDto } from './dto/create-insumo.dto';
 import { UpdateInsumoDto } from './dto/update-insumo.dto';
+import { AgregarStockDto } from './dto/agregar-stock.dto'; // <-- IMPORTA EL DTO
 
 @Controller('inventario')
 export class InventarioController {
@@ -25,6 +26,10 @@ export class InventarioController {
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateInsumoDto: UpdateInsumoDto) {
     return this.inventarioService.update(id, updateInsumoDto);
+  }
+  @Patch('agregar-stock')
+  agregarStock(@Body() agregarStockDto: AgregarStockDto) {
+    return this.inventarioService.agregarStock(agregarStockDto);
   }
 
   @Delete(':id')

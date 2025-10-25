@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import apiClient from '../services/api';
 import type { Insumo } from '../types/insumo';
+import { FormularioCompras } from './FormularioCompras'; // <-- Importamos el nuevo formulario
 
 // Unidades de medida para el formulario
 const unidadesDeMedida = ['Unidades', 'Kilogramos', 'Gramos', 'Litros', 'Mililitros'];
@@ -77,9 +78,28 @@ export function GestionInventario() {
     setInsumoActual({});
   };
 
+  // Función para actualizar la lista cuando se registra una compra
+  const handleCompraRegistrada = (insumoActualizado: Insumo) => {
+    setInsumos(prevInsumos => 
+      prevInsumos.map(insumo => 
+        insumo.id === insumoActualizado.id ? insumoActualizado : insumo
+      )
+    );
+  };
+
   return (
+    // --- ESTE DIV ENVUELVE TODO Y CORRIGE EL ERROR ---
     <div>
       <h2>Gestión de Inventario</h2>
+      
+      {/* --- FORMULARIO DE COMPRAS AÑADIDO --- */}
+      <FormularioCompras 
+        insumos={insumos} 
+        onCompraRegistrada={handleCompraRegistrada} 
+      />
+      <hr style={{ margin: '40px 0' }} />
+      {/* ------------------------------------- */}
+
       {/* --- Formulario de Creación/Edición --- */}
       <form onSubmit={handleSubmit}>
         <h3>{modoEdicion ? 'Editar Insumo' : 'Añadir Nuevo Insumo'}</h3>
@@ -90,12 +110,20 @@ export function GestionInventario() {
             {unidadesDeMedida.map(u => <option key={u} value={u}>{u}</option>)}
         </select>
         <input name="stockMinimo" type="number" value={insumoActual.stockMinimo || ''} onChange={handleChange} placeholder="Stock Mínimo" required />
-        <button type="submit">{modoEdicion ? 'Actualizar' : 'Guardar'}</button>
-        {modoEdicion && <button type="button" onClick={resetFormulario}>Cancelar</button>}
+        
+        {/* --- BOTONES CON ESTILO --- */}
+        <button type="submit" className="btn btn-primary">
+          {modoEdicion ? 'Actualizar' : 'Guardar'}
+        </button>
+        {modoEdicion && 
+          <button type="button" className="btn btn-secondary" onClick={resetFormulario} style={{ marginLeft: '10px' }}>
+            Cancelar
+          </button>
+        }
       </form>
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
       
-      <hr />
+      <hr style={{ margin: '40px 0' }} />
       
       {/* --- Lista de Insumos --- */}
       <h3>Lista de Insumos</h3>
@@ -118,13 +146,14 @@ export function GestionInventario() {
               <td>{insumo.unidadDeMedida}</td>
               <td>{insumo.stockMinimo}</td>
               <td>
-                <button onClick={() => iniciarEdicion(insumo)}>Editar</button>
-                <button onClick={() => handleDelete(insumo.id)}>Eliminar</button>
+                {/* --- BOTONES CON ESTILO --- */}
+                <button onClick={() => iniciarEdicion(insumo)} className="btn btn-secondary">Editar</button>
+                <button onClick={() => handleDelete(insumo.id)} className="btn btn-danger" style={{ marginLeft: '5px' }}>Eliminar</button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </div> // --- ESTE ES EL DIV DE CIERRE ---
   );
 }

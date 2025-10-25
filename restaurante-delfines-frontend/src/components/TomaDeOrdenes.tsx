@@ -110,7 +110,7 @@ export function TomaDeOrdenes() {
           {menuItems.map(item => (
             <div key={item.id}>
               {item.nombre} (Q{item.precio})
-              <button onClick={() => agregarAlCarrito(item)}>+</button>
+              <button onClick={() => agregarAlCarrito(item)} className="btn btn-add">+</button>
             </div>
           ))}
         </div>
@@ -126,7 +126,7 @@ export function TomaDeOrdenes() {
           <hr />
           <strong>Total: Q{totalOrden.toFixed(2)}</strong>
           <br />
-          <button onClick={handleSubmitOrden}>Crear Orden</button>
+          <button onClick={handleSubmitOrden} className="btn btn-primary">Crear Orden</button>
         </div>
       </div>
     </div>

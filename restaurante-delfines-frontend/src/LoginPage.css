@@ -1,0 +1,136 @@
+/* En: src/LoginPage.css */
+
+.login-body {
+  /* --- 1. Forzar a que ocupe TODA la pantalla --- */
+  position: fixed; /* Lo saca del flujo normal de la página */
+  top: 0;
+  left: 0;
+  width: 100vw;  /* 100% del ancho de la ventana */
+  height: 100vh; /* 100% del alto de la ventana */
+
+  /* --- 2. Centrar el contenido (el formulario) --- */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* --- 3. Poner el fondo de vuelta AQUÍ --- */
+  background-image: url('./assets/fondo-oceano.png'); 
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  color: white;
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  box-sizing: border-box; 
+}
+
+/* 4. Poner el overlay de vuelta AQUÍ */
+.login-body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6); 
+  z-index: 1; /* Detrás del formulario */
+}
+
+/* 5. Tarjeta de Login (asegurarse que esté ENCIMA del overlay) */
+.login-container {
+  position: relative; /* Para que use el z-index */
+  z-index: 2; /* Se pone encima del z-index: 1 del ::before */
+
+  background: rgba(30, 30, 30, 0.75); 
+  backdrop-filter: blur(10px);        
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 2.5rem;
+  border-radius: 15px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  box-sizing: border-box; 
+}
+
+/* 6. Estilo para el Logo */
+.login-logo {
+  width: 120px;
+  height: auto;
+  margin-bottom: 1rem; 
+}
+
+.login-container h2 {
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+}
+
+/* 7. Estilos de Inputs */
+.input-group {
+  text-align: left;
+  margin-bottom: 1.5rem;
+}
+.input-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+.input-group input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background-color: #242424;
+  color: white;
+  box-sizing: border-box; 
+  font-size: 1rem;
+}
+.input-group input::placeholder { color: #888; }
+.input-group input:focus {
+  border-color: #646cff; 
+  outline: none;
+}
+
+/* 8. Estilos del Botón */
+.btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  transition: all 0.2s ease-in-out;
+}
+.btn-primary {
+  background-color: #646cff;
+  color: white;
+}
+.btn-primary:hover {
+  background-color: #535bf2;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* 9. ADAPTACIÓN A MÓVILES (Responsividad) */
+@media (max-width: 480px) {
+  .login-container {
+    width: 90%;
+    padding: 1.5rem;
+  }
+
+  .login-logo {
+    width: 100px;
+  }
+
+  .login-container h2 {
+    font-size: 1.5rem;
+  }
+}
