@@ -1,12 +1,12 @@
-// En: src/components/FormularioCompras.tsx
-
 import React, { useState } from 'react';
 import apiClient from '../services/api';
 import type { Insumo } from '../types/insumo';
+// 1. Importamos el nuevo CSS
+import './forms.css';
 
 interface Props {
-  insumos: Insumo[]; // Recibe la lista de insumos del componente padre
-  onCompraRegistrada: (insumoActualizado: Insumo) => void; // Función para notificar al padre
+  insumos: Insumo[];
+  onCompraRegistrada: (insumoActualizado: Insumo) => void;
 }
 
 export function FormularioCompras({ insumos, onCompraRegistrada }: Props) {
@@ -21,7 +21,6 @@ export function FormularioCompras({ insumos, onCompraRegistrada }: Props) {
       setError('Debes seleccionar un insumo y una cantidad.');
       return;
     }
-
     setError(null);
     setCargando(true);
 
@@ -31,10 +30,7 @@ export function FormularioCompras({ insumos, onCompraRegistrada }: Props) {
         cantidadComprada: Number(cantidad),
       });
 
-      // Notificamos al componente padre que el stock se actualizó
       onCompraRegistrada(response.data);
-
-      // Limpiamos el formulario
       setInsumoId('');
       setCantidad('');
       alert('Stock actualizado correctamente.');
@@ -47,35 +43,46 @@ export function FormularioCompras({ insumos, onCompraRegistrada }: Props) {
     }
   };
 
+  // 2. Aplicamos las nuevas clases CSS
   return (
-    <form onSubmit={handleSubmit}>
-      <h3>Registrar Compra de Insumos</h3>
-      <select 
-        value={insumoId} 
-        onChange={(e) => setInsumoId(e.target.value)}
-        required
-      >
-        <option value="">-- Selecciona un Insumo --</option>
-        {insumos.map(insumo => (
-          <option key={insumo.id} value={insumo.id}>
-            {insumo.nombre} (Stock actual: {insumo.cantidadEnStock} {insumo.unidadDeMedida})
-          </option>
-        ))}
-      </select>
-
-      <input 
-        type="number" 
-        value={cantidad}
-        onChange={(e) => setCantidad(e.target.value)}
-        placeholder="Cantidad Comprada"
-        min="1"
-        required
-      />
-
-      <button type="submit" className="btn btn-primary" disabled={cargando}>
-        {cargando ? 'Registrando...' : 'Registrar Compra'}
-      </button>
+    <form onSubmit={handleSubmit} className="form-admin">
+      <h3 className="form-title">Registrar Compra de Insumos</h3>
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+      
+      <div className="form-grid">
+        <label htmlFor="insumoId">Insumo:</label>
+        <select 
+          id="insumoId"
+          value={insumoId} 
+          onChange={(e) => setInsumoId(e.target.value)}
+          required
+        >
+          <option value="">-- Selecciona un Insumo --</option>
+          {insumos.map(insumo => (
+            <option key={insumo.id} value={insumo.id}>
+              {insumo.nombre} (Stock: {insumo.cantidadEnStock} {insumo.unidadDeMedida})
+            </option>
+          ))}
+        </select>
+
+        <label htmlFor="cantidad">Cantidad Comprada:</label>
+        <input 
+          id="cantidad"
+          type="number" 
+          value={cantidad}
+          onChange={(e) => setCantidad(e.target.value)}
+          placeholder="Cantidad Comprada"
+          min="0.01"
+          step="0.01"
+          required
+        />
+      </div>
+
+      <div className="form-actions">
+        <button type="submit" className="btn btn-primary" disabled={cargando}>
+          {cargando ? 'Registrando...' : 'Registrar Compra'}
+        </button>
+      </div>
     </form>
   );
 }

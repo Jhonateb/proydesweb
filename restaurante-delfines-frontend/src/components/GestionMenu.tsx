@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import apiClient from "../services/api";
 import type { MenuItem } from "../types/menuItem";
-import "./modal.css";
+// 1. Importamos el nuevo CSS
+import "./forms.css";
 
 export function GestionMenu() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -12,7 +13,6 @@ export function GestionMenu() {
   const [modoEdicion, setModoEdicion] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Cargar menú desde la base de datos
   useEffect(() => {
     cargarMenu();
   }, []);
@@ -20,7 +20,6 @@ export function GestionMenu() {
   const cargarMenu = async () => {
     try {
       const res = await apiClient.get<MenuItem[]>("/menu");
-      // Ordenamos: primero por categoría (Desayuno → Cena → Bebida), luego por nombre
       const ordenCategorias = ["Desayuno", "Almuerzo", "Cena", "Refacción", "Bebida"];
       const ordenado = res.data.sort((a, b) => {
         const catA = ordenCategorias.indexOf((a as any).categoria || "");
@@ -34,12 +33,10 @@ export function GestionMenu() {
     }
   };
 
-  // Manejar cambios en los inputs
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setItemActual({ ...itemActual, [e.target.name]: e.target.value });
   };
 
-  // Guardar o actualizar un platillo
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
@@ -53,26 +50,23 @@ export function GestionMenu() {
         setMenuItems([...menuItems, res.data]);
       }
       resetFormulario();
-      cargarMenu(); // Actualiza el orden al instante
+      cargarMenu(); 
     } catch (err: any) {
       setError(err.response?.data?.message || "Error al guardar el platillo.");
     }
   };
 
-  // Eliminar platillo
   const handleDelete = async (id: string) => {
     if (!window.confirm("¿Eliminar este platillo del menú?")) return;
     await apiClient.delete(`/menu/${id}`);
     setMenuItems(menuItems.filter((m) => m.id !== id));
   };
 
-  // Iniciar edición
   const iniciarEdicion = (item: MenuItem) => {
     setModoEdicion(true);
     setItemActual(item);
   };
 
-  // Resetear formulario
   const resetFormulario = () => {
     setModoEdicion(false);
     setItemActual({ tipo: "Comida", categoria: "Desayuno" });
@@ -80,19 +74,24 @@ export function GestionMenu() {
 
   return (
     <div>
-      <h2>Gestión de Menú 🍽️</h2>
+      <h2 className="form-title">Gestión de Menú 🍽️</h2>
 
-      <form onSubmit={handleSubmit}>
-        <h3>{modoEdicion ? "Editar Platillo" : "Nuevo Platillo"}</h3>
-
-        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "10px" }}>
+      {/* 2. Aplicamos las nuevas clases CSS */}
+      <form onSubmit={handleSubmit} className="form-admin">
+        <h3 className="form-title" style={{ fontSize: '1.2rem', borderBottom: 'none' }}>
+          {modoEdicion ? "Editar Platillo" : "Nuevo Platillo"}
+        </h3>
+        {error && <p style={{ color: "red" }}>{error}</p>}
+        
+        {/* Usamos un grid que se adapta */}
+        <div className="form-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+          {/* No usamos <label> explícitos, pero los inputs están estilizados */}
           <input
             name="nombre"
             value={itemActual.nombre || ""}
             onChange={handleChange}
-            placeholder="Nombre del platillo o bebida"
+            placeholder="Nombre del platillo"
             required
-            style={{ flex: 2 }}
           />
           <input
             name="precio"
@@ -102,13 +101,11 @@ export function GestionMenu() {
             onChange={handleChange}
             placeholder="Precio (Q)"
             required
-            style={{ flex: 1 }}
           />
           <select
             name="tipo"
             value={itemActual.tipo || "Comida"}
             onChange={handleChange}
-            style={{ flex: 1 }}
           >
             <option value="Comida">Comida</option>
             <option value="Bebida">Bebida</option>
@@ -117,7 +114,6 @@ export function GestionMenu() {
             name="categoria"
             value={(itemActual as any).categoria || "Desayuno"}
             onChange={handleChange}
-            style={{ flex: 1 }}
           >
             <option value="Desayuno">Desayuno</option>
             <option value="Almuerzo">Almuerzo</option>
@@ -127,25 +123,20 @@ export function GestionMenu() {
           </select>
         </div>
 
-        <div style={{ marginTop: "10px" }}>
-          <button type="submit" className="btn-add">
-            {modoEdicion ? "Actualizar" : "Guardar"}
-          </button>
+        <div className="form-actions">
           {modoEdicion && (
-            <button type="button" className="btn-close" onClick={resetFormulario}>
+            <button type="button" className="btn btn-secondary" onClick={resetFormulario}>
               Cancelar
             </button>
           )}
+          <button type="submit" className="btn btn-primary">
+            {modoEdicion ? "Actualizar" : "Guardar"}
+          </button>
         </div>
       </form>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
-
-      <hr />
-
-      <h3>Lista del Menú</h3>
-
-      <table className="menu-table">
+      {/* 3. Aplicamos la nueva clase de tabla */}
+      <table className="admin-table">
         <thead>
           <tr>
             <th>Nombre</th>
@@ -159,14 +150,14 @@ export function GestionMenu() {
           {menuItems.map((item) => (
             <tr key={item.id}>
               <td>{item.nombre}</td>
-              <td>Q{item.precio}</td>
+              <td>Q{item.precio.toFixed(2)}</td>
               <td>{item.tipo}</td>
               <td>{(item as any).categoria || "-"}</td>
               <td>
-                <button className="btn-view" onClick={() => iniciarEdicion(item)}>
+                <button className="btn btn-secondary" onClick={() => iniciarEdicion(item)}>
                   Editar
                 </button>
-                <button className="btn-delete" onClick={() => handleDelete(item.id)}>
+                <button className="btn btn-danger" onClick={() => handleDelete(item.id)}>
                   Eliminar
                 </button>
               </td>

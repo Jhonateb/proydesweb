@@ -3,12 +3,12 @@ import apiClient from '../services/api';
 import type { Empleado } from '../types/empleado';
 import { FormularioCrearEmpleado } from './FormularioCrearEmpleado';
 import { FormularioEditarEmpleado } from './FormularioEditarEmpleado';
+// 1. Importamos el nuevo CSS de formularios
+import './forms.css'; 
 
 export function GestionEmpleados() {
   const [empleados, setEmpleados] = useState<Empleado[]>([]);
   const [error, setError] = useState<string | null>(null);
-  
-  // Estado para saber a quién estamos editando
   const [empleadoAEditar, setEmpleadoAEditar] = useState<Empleado | null>(null);
 
   useEffect(() => {
@@ -19,7 +19,7 @@ export function GestionEmpleados() {
         setEmpleados(response.data);
       } catch (err) {
         console.error("Error al obtener los empleados:", err);
-        setError("No se pudo cargar la lista de empleados. Asegúrate de que el backend esté funcionando.");
+        setError("No se pudo cargar la lista de empleados.");
       }
     };
     fetchEmpleados();
@@ -43,18 +43,16 @@ export function GestionEmpleados() {
   };
   
   const handleEmpleadoActualizado = (empleadoActualizado: Empleado) => {
-    // Actualizamos la lista, reemplazando el empleado viejo con el nuevo
     setEmpleados(empleados.map(e => e.id === empleadoActualizado.id ? empleadoActualizado : e));
-    // Ocultamos el formulario de edición
     setEmpleadoAEditar(null);
   };
 
   return (
     <div>
-      <h2>Gestión de Empleados</h2>
+      {/* 2. Ahora el título está fuera, y los formularios están dentro del .form-admin */}
+      <h2 className="form-title">Gestión de Empleados</h2>
       {error && <p style={{ color: 'red' }}>{error}</p>}
       
-      {/* Mostramos un formulario u otro dependiendo de si estamos editando o no */}
       {empleadoAEditar ? (
         <FormularioEditarEmpleado 
           empleadoAEditar={empleadoAEditar} 
@@ -65,18 +63,32 @@ export function GestionEmpleados() {
         <FormularioCrearEmpleado onEmpleadoCreado={handleEmpleadoCreado} />
       )}
       
-      <hr />
-
-      <h3>Lista de Empleados</h3>
-      <ul>
-        {empleados.map((empleado) => (
-          <li key={empleado.id}>
-            <strong>{empleado.nombreCompleto}</strong> - {empleado.rol}
-            <button onClick={() => setEmpleadoAEditar(empleado)} className="btn btn-secondary" style={{ marginLeft: '10px' }}>Editar</button>
-            <button onClick={() => handleDelete(empleado.id)} className="btn btn-danger" style={{ marginLeft: '5px' }}>Eliminar</button>
-          </li>
-        ))}
-      </ul>
+      {/* 3. Usamos la nueva clase .admin-table */}
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>Nombre Completo</th>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>PIN</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {empleados.map((empleado) => (
+            <tr key={empleado.id}>
+              <td>{empleado.nombreCompleto}</td>
+              <td>{(empleado as any).usuario || 'N/A'}</td>
+              <td>{empleado.rol}</td>
+              <td>{empleado.pin}</td>
+              <td>
+                <button onClick={() => setEmpleadoAEditar(empleado)} className="btn btn-secondary">Editar</button>
+                <button onClick={() => handleDelete(empleado.id)} className="btn btn-danger">Eliminar</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

@@ -1,107 +1,111 @@
 import { useState } from 'react';
 import apiClient from '../services/api';
 import type { Empleado } from '../types/empleado';
+// 1. Importamos el nuevo CSS
+import './forms.css';
 
-// Props: recibe función del componente padre
 interface FormularioProps {
   onEmpleadoCreado: (nuevoEmpleado: Empleado) => void;
 }
 
 export function FormularioCrearEmpleado({ onEmpleadoCreado }: FormularioProps) {
-  // Estados del formulario (Versión con usuario/password)
   const [nombreCompleto, setNombreCompleto] = useState('');
   const [usuario, setUsuario] = useState('');
   const [rol, setRol] = useState('Mesero');
   const [password, setPassword] = useState('');
+  const [pin, setPin] = useState(''); // Añadido PIN
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
 
-  // Maneja el envío del formulario
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     setCargando(true);
 
     try {
-      // Enviar datos al backend (Endpoint de registro)
       const response = await apiClient.post<Empleado>('/auth/register', {
         nombreCompleto,
         usuario,
         rol,
         password,
+        pin // Asegúrate que tu DTO en NestJS acepte 'pin'
       });
 
       onEmpleadoCreado(response.data);
-
-      // Limpiar campos
       setNombreCompleto('');
       setUsuario('');
       setRol('Mesero');
       setPassword('');
+      setPin(''); // Limpiar PIN
     } catch (err: any) {
       console.error('Error al crear el empleado:', err);
-      const mensajeError =
-        err.response?.data?.message || 'Ocurrió un error inesperado.';
-      setError(
-        Array.isArray(mensajeError) ? mensajeError.join(', ') : mensajeError
-      );
+      const mensajeError = err.response?.data?.message || 'Ocurrió un error inesperado.';
+      setError(Array.isArray(mensajeError) ? mensajeError.join(', ') : mensajeError);
     } finally {
       setCargando(false);
     }
   };
 
-  // Usamos el layout del formulario de la rama 610af52...
+  // 2. Aplicamos las nuevas clases CSS
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-      <h3>Añadir Nuevo Empleado</h3>
-
-      <label>
-        Nombre Completo:
+    <form onSubmit={handleSubmit} className="form-admin">
+      <h3 className="form-title">Añadir Nuevo Empleado</h3>
+      {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+      
+      <div className="form-grid">
+        <label htmlFor="nombreCompleto">Nombre Completo:</label>
         <input
+          id="nombreCompleto"
           type="text"
           value={nombreCompleto}
           onChange={(e) => setNombreCompleto(e.target.value)}
           required
         />
-      </label>
 
-      <label>
-        Usuario:
+        <label htmlFor="usuario">Usuario:</label>
         <input
+          id="usuario"
           type="text"
           value={usuario}
           onChange={(e) => setUsuario(e.target.value)}
           required
         />
-      </label>
 
-      <label>
-        Rol:
-        <select value={rol} onChange={(e) => setRol(e.target.value)}>
+        <label htmlFor="rol">Rol:</label>
+        <select id="rol" value={rol} onChange={(e) => setRol(e.target.value)}>
           <option value="Administrador">Administrador</option>
           <option value="Mesero">Mesero</option>
           <option value="Cocinero">Cocinero</option>
           <option value="Cajero">Cajero</option>
         </select>
-      </label>
 
-      <label>
-        Contraseña:
+        <label htmlFor="password">Contraseña:</label>
         <input
+          id="password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           minLength={4}
           required
         />
-      </label>
 
-      {/* Se usa la clase 'btn-primary' de la rama HEAD para consistencia */}
-      <button type="submit" disabled={cargando} className="btn btn-primary">
-        {cargando ? 'Guardando...' : 'Guardar Empleado'}
-      </button>
+        <label htmlFor="pin">PIN (4 dígitos):</label>
+        <input
+          id="pin"
+          type="password"
+          value={pin}
+          onChange={(e) => setPin(e.target.value)}
+          minLength={4}
+          maxLength={4}
+          required
+        />
+      </div>
 
-      {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+      <div className="form-actions">
+        <button type="submit" disabled={cargando} className="btn btn-primary">
+          {cargando ? 'Guardando...' : 'Guardar Empleado'}
+        </button>
+      </div>
     </form>
   );
 }

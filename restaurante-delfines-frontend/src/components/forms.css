@@ -1,0 +1,172 @@
+/* ================================================
+  ESTILOS CENTRALIZADOS PARA FORMULARIOS (Admin)
+  ================================================
+  Este archivo soluciona el problema de alineación 
+  y el aspecto básico de los formularios.
+*/
+
+/* Contenedor principal para un formulario de admin */
+.form-admin {
+  background-color: #0B0C10; /* Fondo oscuro (del AdminMenu) */
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  border: 1px solid #1f2833; /* Borde sutil */
+  margin-bottom: 2rem; /* Espacio debajo de cada formulario */
+}
+
+/* Título del formulario */
+.form-title {
+  color: #66fcf1; /* Turquesa */
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid #45a29e;
+  padding-bottom: 1rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: left; /* Títulos alineados a la izquierda */
+}
+
+/* GRID PARA ALINEACIÓN (La solución al problema)
+  Esto crea una cuadrícula de 2 columnas: 
+  Col 1 (etiqueta), Col 2 (input)
+*/
+.form-grid {
+  display: grid;
+  grid-template-columns: 160px 1fr; /* Col 1 (etiqueta) de 160px, Col 2 (input) el resto */
+  gap: 1.25rem; /* Espacio entre filas y columnas */
+  align-items: center; /* Centra verticalmente etiqueta e input */
+}
+
+/* Estilo para las etiquetas (Label) */
+.form-grid label {
+  font-weight: 600;
+  color: #C5C6C7; /* Gris claro (de App.css) */
+  text-align: right; /* Alinea etiquetas a la derecha */
+}
+
+/* Estilos para todos los inputs y selects */
+.form-grid input[type="text"],
+.form-grid input[type="password"],
+.form-grid input[type="number"],
+.form-grid input[type="date"],
+.form-grid select {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: #1f2833; /* Fondo de input (de App.css) */
+  color: #f9fafb; /* Texto blanco */
+  border: 1px solid #45a29e; /* Borde turquesa */
+  border-radius: 6px;
+  box-sizing: border-box; /* Asegura que el padding no rompa el ancho */
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+.form-grid input:focus,
+.form-grid select:focus {
+  outline: none;
+  border-color: #66fcf1; /* Borde más brillante al enfocar */
+  box-shadow: 0 0 10px rgba(102, 252, 241, 0.2);
+}
+
+/* Contenedor para los botones (Guardar, Cancelar) */
+.form-actions {
+  /* Empuja los botones a la derecha */
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #1f2833;
+}
+
+/* --- Estilos para tablas dentro de los componentes de gestión --- */
+/* (Ej. la tabla de empleados, inventario, etc.) */
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2rem;
+  background-color: #1f2833; /* Fondo de tabla */
+  border-radius: 8px;
+  overflow: hidden; /* Para que los bordes redondeados se apliquen */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid #0B0C10; /* Borde oscuro */
+}
+
+.admin-table th {
+  background-color: #0B0C10; /* Fondo de cabecera */
+  color: #66fcf1; /* Turquesa */
+  font-size: 1rem;
+}
+
+.admin-table td {
+  color: #C5C6C7; /* Texto gris claro */
+}
+
+/* Estilo para filas impares (efecto cebra) */
+.admin-table tbody tr:nth-of-type(odd) {
+  background-color: #1f2833;
+}
+/* Estilo para filas pares */
+.admin-table tbody tr:nth-of-type(even) {
+  background-color: #2a3442; /* Un gris un poco más claro */
+}
+
+.admin-table td:last-child {
+  /* Columna de acciones */
+  display: flex;
+  gap: 8px;
+}
+
+/* Alertas de stock bajo (usado en Inventario) */
+.stock-bajo {
+  background-color: #7f1d1d !important; /* Rojo oscuro */
+  color: #f8fafc !important;
+  font-weight: bold;
+}
+.stock-bajo:hover {
+  background-color: #991b1b !important;
+}
+
+/* Clases de botones globales */
+.btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  transition: all 0.2s ease-in-out;
+}
+.btn-primary {
+  background-color: #45a29e;
+  color: #0B0C10;
+}
+.btn-primary:hover {
+  background-color: #66fcf1;
+}
+.btn-secondary {
+  background-color: #334155;
+  color: #f1f5f9;
+}
+.btn-secondary:hover {
+  background-color: #475569;
+}
+.btn-danger {
+  background-color: #dc2626;
+  color: white;
+}
+.btn-danger:hover {
+  background-color: #ef4444;
+}

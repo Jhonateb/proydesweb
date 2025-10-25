@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import apiClient from '../services/api';
+// 1. Importamos el nuevo CSS
+import './forms.css';
 
 export function GestionMenuInsumos() {
   const [menuItems, setMenuItems] = useState<any[]>([]);
@@ -9,12 +11,10 @@ export function GestionMenuInsumos() {
     menuItemId: '',
     insumoId: '',
     cantidadUtilizada: '',
-    unidad: '',
   });
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Cargar platillos e insumos
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -33,7 +33,6 @@ export function GestionMenuInsumos() {
     fetchData();
   }, []);
 
-  // Manejo del formulario
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
@@ -43,9 +42,12 @@ export function GestionMenuInsumos() {
     setError(null);
     setMensaje(null);
     try {
-      await apiClient.post('/menu-insumo', form);
+      await apiClient.post('/menu-insumo', {
+        ...form,
+        cantidadUtilizada: Number(form.cantidadUtilizada) // Asegura que sea número
+      });
       setMensaje('✅ Insumo asignado correctamente.');
-      setForm({ menuItemId: '', insumoId: '', cantidadUtilizada: '', unidad: '' });
+      setForm({ menuItemId: '', insumoId: '', cantidadUtilizada: '' });
       const res = await apiClient.get('/menu-insumo');
       setAsignaciones(res.data);
     } catch (err: any) {
@@ -66,80 +68,71 @@ export function GestionMenuInsumos() {
 
   return (
     <div>
-      <h2>Asignar Insumos a Platillos</h2>
+      <h2 className="form-title">Asignar Insumos a Platillos</h2>
 
-      {/* --- FORMULARIO --- */}
-      <form onSubmit={handleSubmit}>
-        <label>Platillo</label>
-        <select name="menuItemId" value={form.menuItemId} onChange={handleChange} required>
-          <option value="">-- Selecciona Platillo --</option>
-          {menuItems.map(p => (
-            <option key={p.id} value={p.id}>{p.nombre}</option>
-          ))}
-        </select>
+      {/* 2. Aplicamos las nuevas clases CSS */}
+      <form onSubmit={handleSubmit} className="form-admin">
+        <h3 className="form-title" style={{ fontSize: '1.2rem', borderBottom: 'none' }}>Nueva Asignación</h3>
+        {mensaje && <p style={{ color: 'green' }}>{mensaje}</p>}
+        {error && <p style={{ color: 'red' }}>{error}</p>}
 
-        <label>Insumo</label>
-        <select name="insumoId" value={form.insumoId} onChange={handleChange} required>
-          <option value="">-- Selecciona Insumo --</option>
-          {insumos.map(i => (
-            <option key={i.id} value={i.id}>{i.nombre}</option>
-          ))}
-        </select>
+        <div className="form-grid">
+          <label htmlFor="menuItemId">Platillo:</label>
+          <select id="menuItemId" name="menuItemId" value={form.menuItemId} onChange={handleChange} required>
+            <option value="">-- Selecciona Platillo --</option>
+            {menuItems.map(p => (
+              <option key={p.id} value={p.id}>{p.nombre}</option>
+            ))}
+          </select>
 
-        <label>Cantidad Utilizada</label>
-        <input
-          type="number"
-          step="0.01"
-          name="cantidadUtilizada"
-          value={form.cantidadUtilizada}
-          onChange={handleChange}
-          placeholder="Ejemplo: 0.25"
-          required
-        />
+          <label htmlFor="insumoId">Insumo:</label>
+          <select id="insumoId" name="insumoId" value={form.insumoId} onChange={handleChange} required>
+            <option value="">-- Selecciona Insumo --</option>
+            {insumos.map(i => (
+              <option key={i.id} value={i.id}>{i.nombre} ({i.unidadDeMedida})</option>
+            ))}
+          </select>
 
-        <label>Unidad</label>
-        <input
-          name="unidad"
-          value={form.unidad}
-          onChange={handleChange}
-          placeholder="Ej: Gramos, Libras, Litros"
-          required
-        />
-
-        <button type="submit">Asignar Insumo</button>
+          <label htmlFor="cantidadUtilizada">Cantidad (en {insumos.find(i => i.id === form.insumoId)?.unidadDeMedida || 'Unidad'}):</label>
+          <input
+            id="cantidadUtilizada"
+            type="number"
+            step="0.01"
+            name="cantidadUtilizada"
+            value={form.cantidadUtilizada}
+            onChange={handleChange}
+            placeholder="Ej: 0.25"
+            required
+          />
+        </div>
+        
+        <div className="form-actions">
+          <button type="submit" className="btn btn-primary">Asignar Insumo</button>
+        </div>
       </form>
 
-      {mensaje && <p style={{ color: 'green' }}>{mensaje}</p>}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-
-      <hr />
-
-      {/* --- TABLA DE ASIGNACIONES --- */}
-      <h3>Relación Platillos / Insumos</h3>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead style={{ backgroundColor: '#1f2937', color: '#fff' }}>
+      {/* 3. Aplicamos la nueva clase de tabla */}
+      <table className="admin-table">
+        <thead>
           <tr>
             <th>Platillo</th>
             <th>Insumo</th>
-            <th>Cantidad</th>
+            <th>Cantidad Utilizada</th>
             <th>Unidad</th>
             <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
-          {asignaciones.map((a, index) => (
-            <tr key={a.id} style={{
-              backgroundColor: index % 2 === 0 ? '#374151' : '#4b5563',
-              color: '#f9fafb'
-            }}>
-              <td>{a.menuItem?.nombre}</td>
-              <td>{a.insumo?.nombre}</td>
+          {asignaciones.map((a) => (
+            <tr key={a.id}>
+              <td>{a.menuItem?.nombre || 'N/A'}</td>
+              <td>{a.insumo?.nombre || 'N/A'}</td>
               <td>{a.cantidadUtilizada}</td>
-              <td>{a.unidad}</td>
+              <td>{a.insumo?.unidadDeMedida || 'N/A'}</td>
               <td>
                 <button
                   onClick={() => handleDelete(a.id)}
-                  style={{ background: '#dc2626', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '5px' }}
+                  className="btn btn-danger"
                 >
                   Eliminar
                 </button>

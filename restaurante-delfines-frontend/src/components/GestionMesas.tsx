@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import apiClient from '../services/api';
 import type { Mesa } from '../types/mesa';
+// 1. Importamos el nuevo CSS
+import './forms.css';
 
 export function GestionMesas() {
   const [mesas, setMesas] = useState<Mesa[]>([]);
@@ -11,7 +13,8 @@ export function GestionMesas() {
     const fetchMesas = async () => {
       try {
         const response = await apiClient.get<Mesa[]>('/mesas');
-        setMesas(response.data);
+        // Ordena las mesas al cargarlas
+        setMesas(response.data.sort((a, b) => a.numeroDeMesa - b.numeroDeMesa));
       } catch (err) {
         setError('No se pudieron cargar las mesas.');
       }
@@ -43,26 +46,50 @@ export function GestionMesas() {
 
   return (
     <div>
-      <h2>Gestión de Mesas</h2>
-      <form onSubmit={handleSubmit}>
-        <input 
-          type="number" 
-          value={numeroDeMesa} 
-          onChange={(e) => setNumeroDeMesa(e.target.value)}
-          placeholder="Número de Mesa"
-          required 
-        />
-        <button type="submit">Añadir Mesa</button>
+      <h2 className="form-title">Gestión de Mesas</h2>
+
+      {/* 2. Aplicamos las nuevas clases CSS */}
+      <form onSubmit={handleSubmit} className="form-admin">
+        <h3 className="form-title" style={{ fontSize: '1.2rem', borderBottom: 'none' }}>Añadir Nueva Mesa</h3>
+        {error && <p style={{ color: 'red' }}>{error}</p>}
+        
+        <div className="form-grid">
+          <label htmlFor="numeroDeMesa">Número de Mesa:</label>
+          <input 
+            id="numeroDeMesa"
+            type="number" 
+            value={numeroDeMesa} 
+            onChange={(e) => setNumeroDeMesa(e.target.value)}
+            placeholder="Ej: 5"
+            required 
+          />
+        </div>
+        <div className="form-actions">
+          <button type="submit" className="btn btn-primary">Añadir Mesa</button>
+        </div>
       </form>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      <ul>
-        {mesas.map(mesa => (
-          <li key={mesa.id}>
-            Mesa #{mesa.numeroDeMesa} - <strong>{mesa.estado}</strong>
-            <button onClick={() => handleDelete(mesa.id)}>Eliminar</button>
-          </li>
-        ))}
-      </ul>
+
+      {/* 3. Aplicamos la nueva clase de tabla */}
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>Número de Mesa</th>
+            <th>Estado Actual</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {mesas.map(mesa => (
+            <tr key={mesa.id}>
+              <td>Mesa #{mesa.numeroDeMesa}</td>
+              <td><strong>{mesa.estado}</strong></td>
+              <td>
+                <button onClick={() => handleDelete(mesa.id)} className="btn btn-danger">Eliminar</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
