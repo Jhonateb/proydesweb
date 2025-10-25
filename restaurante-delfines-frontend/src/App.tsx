@@ -1,34 +1,24 @@
-<<<<<<< HEAD
 // En: src/App.tsx
-
-import { Link, Outlet } from 'react-router-dom';
-import './App.css';
-import { useAuth } from './auth/AuthContext'; // <-- 1. Importamos el hook
-
-function App() {
-  const { user, logout } = useAuth(); 
-=======
 import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
-import "./App.css";
+import { useEffect } from "react";
+import "./App.css"; // Importa los estilos que me diste
+
+// 1. Importamos el hook que provee el archivo 2
+import { useAuth } from "./auth/AuthContext";
 
 function App() {
+  // 2. Usamos el hook 'useAuth' como fuente de verdad
+  const { user, logout } = useAuth();
+  
+  // 3. Traemos los hooks de navegación
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [nombre, setNombre] = useState<string | null>(null);
-  const [rol, setRol] = useState<string | null>(null);
-
-  // ✅ Cargar datos de sesión al iniciar
+  // 4. Lógica de redirección (usa 'user' del contexto)
   useEffect(() => {
-    const nombreGuardado = localStorage.getItem("nombre");
-    const rolGuardado = localStorage.getItem("rol");
-
-    setNombre(nombreGuardado);
-    setRol(rolGuardado);
-
-    // 🔁 Redirigir automáticamente según el rol solo si estamos en "/"
-    if (rolGuardado) {
+    if (user) {
+      const rolGuardado = user.rol; 
+      
       if (location.pathname === "/" || location.pathname === "/login") {
         switch (rolGuardado) {
           case "Administrador":
@@ -49,107 +39,80 @@ function App() {
         }
       }
     }
-  }, [navigate, location.pathname]);
+  }, [user, navigate, location.pathname]); 
 
-  // 🔒 Cerrar sesión
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate("/login");
-  };
-
-  // 🎨 Personalizar saludo
+  // 5. Lógica de saludo (usa 'user' del contexto)
   const getSaludo = () => {
+    if (!user) {
+      return { icono: "👋", mensaje: "Bienvenido", color: "#e2e8f0" };
+    }
+    
+    // ⬇️ --- ¡AQUÍ ESTÁ LA CORRECCIÓN! --- ⬇️
+    // Usamos 'nombreCompleto' (en lugar de 'nombre')
+    const { nombreCompleto, rol } = user;
+    
     switch (rol) {
       case "Administrador":
-        return { icono: "👑", mensaje: `Bienvenido, ${nombre}`, color: "#fbbf24" };
+        return { icono: "👑", mensaje: `Bienvenido, ${nombreCompleto}`, color: "#fbbf24" };
       case "Mesero":
-        return { icono: "🍽️", mensaje: `Bienvenido, ${nombre}`, color: "#22c55e" };
+        return { icono: "🍽️", mensaje: `Bienvenido, ${nombreCompleto}`, color: "#22c55e" };
       case "Cocinero":
-        return { icono: "👨‍🍳", mensaje: `Bienvenido, ${nombre}`, color: "#f97316" };
+        return { icono: "👨‍🍳", mensaje: `Bienvenido, ${nombreCompleto}`, color: "#f97316" };
       case "Cajero":
-        return { icono: "💵", mensaje: `Bienvenido, ${nombre}`, color: "#38bdf8" };
+        return { icono: "💵", mensaje: `Bienvenido, ${nombreCompleto}`, color: "#38bdf8" };
       default:
         return { icono: "👋", mensaje: "Bienvenido", color: "#e2e8f0" };
     }
   };
 
   const saludo = getSaludo();
->>>>>>> 610af52148c32b6b27b7768bb9c2c92b3b032d19
 
   return (
     <div>
+      {/* 6. Barra de navegación (usa los estilos de App.css) */}
       <nav className="navbar">
-<<<<<<< HEAD
-        
-        {/* Asegúrate de que 'mesero' sea el valor correcto de tu enum */}
-        {user && user.rol === 'Mesero' && (
-          <Link to="/">Tomar Orden</Link>
-        )}
-
-        {/* Si tu enum usa 'cocinero', cámbialo aquí: */}
-        {user && user.rol === 'Cocinero' && ( // <-- CAMBIA 'cocina' por 'cocinero' si es necesario
-          <Link to="/cocina">Vista de Cocina</Link>
-        )}
-
-        {/* Si tu enum usa 'administrador', cámbialo aquí: */}
-        {user && user.rol === 'Administrador' && ( // <-- CAMBIA 'admin' por 'administrador' si es necesario
-          <Link to="/admin">Administración</Link>
-        )}
-        {user && user.rol === 'Cajero' && ( // <-- AÑADE ESTE BLOQUE
-          <Link to="/caja">Panel de Caja</Link>
-        )}
-        
-        <button onClick={logout} className="btn btn-logout">
-        Cerrar Sesión
-        </button>
-        </nav>
-      
-=======
         <div className="nav-links">
-          {/* 🔗 Menú dinámico según el rol */}
-          {rol === "Administrador" && (
+          {/* Menú dinámico según el rol */}
+          {user && user.rol === "Administrador" && (
             <>
               <Link to="/ordenes">Toma de Orden</Link>
               <Link to="/cocina">Vista de Cocina</Link>
               <Link to="/admin">Administración</Link>
               <Link to="/cobros">Órdenes por Cobrar</Link>
+              <Link to="/historial">Historial</Link>
             </>
           )}
-
-          {rol === "Mesero" && (
+          {user && user.rol === "Mesero" && (
             <>
               <Link to="/ordenes">Toma de Orden</Link>
-              <Link to="/mesas">Mesas</Link>
             </>
           )}
-
-          {rol === "Cocinero" && (
+          {user && user.rol === "Cocinero" && (
             <>
               <Link to="/cocina">Vista de Cocina</Link>
             </>
           )}
-
-          {rol === "Cajero" && (
+          {user && user.rol === "Cajero" && (
             <>
               <Link to="/cobros">Órdenes por Cobrar</Link>
+              <Link to="/historial">Historial</Link>
             </>
           )}
         </div>
 
-        {/* 👤 Info del usuario */}
+        {/* Info del usuario (usa 'saludo' y 'user' del contexto) */}
         <div className="user-info">
-          {nombre && (
-            <span style={{ marginRight: "15px", color: saludo.color }}>
-              {saludo.icono} <strong>{saludo.mensaje}</strong> ({rol})
+          {user && (
+            <span style={{ color: saludo.color }}>
+              {saludo.icono} <strong>{saludo.mensaje}</strong> ({user.rol})
             </span>
           )}
-          <button className="logout-btn" onClick={handleLogout}>
+          <button className="logout-btn" onClick={logout}>
             Cerrar Sesión
           </button>
         </div>
       </nav>
 
->>>>>>> 610af52148c32b6b27b7768bb9c2c92b3b032d19
       <main className="content">
         <Outlet />
       </main>

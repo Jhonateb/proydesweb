@@ -83,8 +83,7 @@ export class EmpleadosService {
     await this.empleadoRepository.save(empleado);
     return { message: `Empleado con ID '${id}' ha sido desactivado.` };
   }
-<<<<<<< HEAD
-  // ... (dentro de la clase EmpleadosService)
+
 
   async loginByPin(loginDto: LoginDto) {
     // Buscamos un empleado que tenga ese PIN y que esté activo
@@ -104,8 +103,6 @@ export class EmpleadosService {
     return datosDelEmpleado;
   }
 
-// ... (Aquí va el último '}' de la clase)
+
 }
-=======
-}
->>>>>>> 610af52148c32b6b27b7768bb9c2c92b3b032d19
+

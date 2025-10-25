@@ -134,18 +134,13 @@ if (!empleadoId) {
       <div className="toma-seccion">
         <div className="card">
           <h3>Menú</h3>
-<<<<<<< HEAD
-          {menuItems.map(item => (
-            <div key={item.id}>
-              {item.nombre} (Q{item.precio})
-              <button onClick={() => agregarAlCarrito(item)} className="btn btn-add">+</button>
-=======
+
           {menuItems.map((item) => (
             <div key={item.id} className="menu-item">
               <span>{item.nombre}</span>
               <span className="price">Q{item.precio}</span>
               <button onClick={() => agregarAlCarrito(item)}>Agregar</button>
->>>>>>> 610af52148c32b6b27b7768bb9c2c92b3b032d19
+
             </div>
           ))}
         </div>
@@ -164,13 +159,8 @@ if (!empleadoId) {
           <hr />
           <strong>Total: Q{totalOrden.toFixed(2)}</strong>
           <br />
-<<<<<<< HEAD
           <button onClick={handleSubmitOrden} className="btn btn-primary">Crear Orden</button>
-=======
-          <button className="btn-crear" onClick={handleSubmitOrden}>
-            Crear Orden
-          </button>
->>>>>>> 610af52148c32b6b27b7768bb9c2c92b3b032d19
+
         </div>
       </div>
     </div>

@@ -28,6 +28,14 @@ export class Empleado {
   @Column({ type: 'varchar', length: 255, nullable: false })
   password_hash: string;
 
+  @Column({
+    type: 'varchar',
+    length: 4, // O la longitud que vaya a tener tu PIN
+    unique: true, // Recomiendo que sea único
+    nullable: false,
+  })
+  pin: string;
+
   @Column({ type: 'boolean', default: true })
   isActive: boolean;
 
