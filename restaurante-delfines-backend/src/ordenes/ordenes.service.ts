@@ -22,54 +22,68 @@ export class OrdenesService {
     private readonly menuItemRepository: Repository<MenuItem>,
   ) {}
 
-async updateStatus(id: string, updateOrdenEstadoDto: UpdateOrdenEstadoDto) {
+  // ✅ ACTUALIZAR ESTADO (usado por cocina y cajero)
+  async updateStatus(id: string, updateOrdenEstadoDto: UpdateOrdenEstadoDto) {
     const orden = await this.ordenRepository.findOne({
-        where: { id },
-        relations: ['mesa'], // Cargamos la mesa para poder actualizarla
+      where: { id },
+      relations: ['mesa'],
     });
 
     if (!orden) {
-        throw new NotFoundException(`Orden con ID '${id}' no encontrada.`);
+      throw new NotFoundException(`Orden con ID '${id}' no encontrada.`);
     }
 
-    // Actualizamos el estado de la orden
-    orden.estado = updateOrdenEstadoDto.estado;
+    // 🔧 Normalizamos el texto recibido
+    const estadoRecibido = updateOrdenEstadoDto.estado.trim().toLowerCase();
+    let nuevoEstado: OrdenEstado;
 
-    // Regla de negocio: si la orden se marca como pagada, la mesa se libera.
+    switch (estadoRecibido) {
+      case 'en proceso':
+      case 'en_proceso':
+        nuevoEstado = OrdenEstado.EN_PROCESO;
+        break;
+      case 'servida':
+        nuevoEstado = OrdenEstado.SERVIDA;
+        break;
+      case 'pagada':
+        nuevoEstado = OrdenEstado.PAGADA;
+        break;
+      case 'cancelada':
+        nuevoEstado = OrdenEstado.CANCELADA;
+        break;
+      default:
+        throw new BadRequestException(`Estado '${updateOrdenEstadoDto.estado}' no es válido.`);
+    }
+
+    orden.estado = nuevoEstado;
+
+    // Si la orden se marca como PAGADA, liberamos la mesa
     if (orden.estado === OrdenEstado.PAGADA) {
-        const mesa = orden.mesa;
-        mesa.estado = MesaEstado.LIBRE;
-        await this.mesaRepository.save(mesa);
+      const mesa = orden.mesa;
+      mesa.estado = MesaEstado.LIBRE;
+      await this.mesaRepository.save(mesa);
     }
 
     return this.ordenRepository.save(orden);
-}
-  async create(createOrdenDto: CreateOrdenDto) {
-    // 1. Validar que la mesa existe y está libre
-    const mesa = await this.mesaRepository.findOneBy({ id: createOrdenDto.mesaId });
-    if (!mesa) {
-      throw new NotFoundException(`Mesa con ID '${createOrdenDto.mesaId}' no encontrada.`);
-    }
-    if (mesa.estado === MesaEstado.OCUPADA) {
-      throw new BadRequestException(`La mesa #${mesa.numeroDeMesa} ya está ocupada.`);
-    }
+  }
 
-    // 2. Validar que el empleado existe
+  // ✅ CREAR NUEVA ORDEN
+  async create(createOrdenDto: CreateOrdenDto) {
+    const mesa = await this.mesaRepository.findOneBy({ id: createOrdenDto.mesaId });
+    if (!mesa) throw new NotFoundException(`Mesa con ID '${createOrdenDto.mesaId}' no encontrada.`);
+    if (mesa.estado === MesaEstado.OCUPADA)
+      throw new BadRequestException(`La mesa #${mesa.numeroDeMesa} ya está ocupada.`);
+
     const empleado = await this.empleadoRepository.findOneBy({ id: createOrdenDto.empleadoId });
-    if (!empleado) {
-      throw new NotFoundException(`Empleado con ID '${createOrdenDto.empleadoId}' no encontrado.`);
-    }
-    
-    // 3. Procesar los detalles de la orden y calcular el total
+    if (!empleado) throw new NotFoundException(`Empleado con ID '${createOrdenDto.empleadoId}' no encontrado.`);
+
     let totalOrden = 0;
     const detallesOrden: DetalleOrden[] = [];
 
     for (const detalleDto of createOrdenDto.detalles) {
       const menuItem = await this.menuItemRepository.findOneBy({ id: detalleDto.menuItemId });
-      if (!menuItem) {
+      if (!menuItem)
         throw new NotFoundException(`Elemento del menú con ID '${detalleDto.menuItemId}' no encontrado.`);
-      }
-
       totalOrden += menuItem.precio * detalleDto.cantidad;
 
       const detalle = new DetalleOrden();
@@ -78,61 +92,59 @@ async updateStatus(id: string, updateOrdenEstadoDto: UpdateOrdenEstadoDto) {
       detalle.precioUnitario = menuItem.precio;
       detallesOrden.push(detalle);
     }
-    
-    // 4. Crear la nueva orden
+
     const nuevaOrden = this.ordenRepository.create({
       mesa,
       empleado,
       total: totalOrden,
       detalles: detallesOrden,
+      estado: OrdenEstado.EN_PROCESO,
     });
 
-    // 5. Guardar la orden en la base de datos
     const ordenGuardada = await this.ordenRepository.save(nuevaOrden);
 
-    // 6. Actualizar el estado de la mesa a 'Ocupada'
     mesa.estado = MesaEstado.OCUPADA;
     await this.mesaRepository.save(mesa);
 
     return ordenGuardada;
   }
 
-  // --- MÉTODO NUEVO PARA LA VISTA DE COCINA ---
+  // ✅ Órdenes activas (para cocina)
   findAllActive() {
     return this.ordenRepository.find({
-      where: {
-        estado: OrdenEstado.EN_PROCESO, // Solo trae las órdenes que están en proceso
-      },
-      order: {
-        fechaHora: 'ASC', // Muestra las órdenes más antiguas primero
-      },
-      // Aseguramos que cargue toda la información relacionada que necesita el frontend
+      where: { estado: OrdenEstado.EN_PROCESO },
+      order: { fechaHora: 'ASC' },
       relations: ['mesa', 'detalles', 'detalles.menuItem'],
     });
   }
 
+  // ✅ Órdenes servidas (para cajero)
   findAllServidas() {
+    return this.ordenRepository.find({
+      where: { estado: OrdenEstado.SERVIDA },
+      order: { fechaHora: 'ASC' },
+      relations: ['mesa', 'empleado', 'detalles', 'detalles.menuItem'],
+    });
+  }
+
+  // ✅ Todas las pendientes (para administrador)
+  async findAllPendientes() {
+    return this.ordenRepository.find({
+      where: [
+        { estado: OrdenEstado.EN_PROCESO },
+        { estado: OrdenEstado.SERVIDA },
+      ],
+      relations: ['mesa', 'empleado', 'detalles', 'detalles.menuItem'],
+      order: { fechaHora: 'ASC' },
+    });
+  }
+
+  // ✅ Mostrar todas las órdenes (sin importar su estado)
+async findAllForAdmin() {
   return this.ordenRepository.find({
-    where: {
-      estado: OrdenEstado.SERVIDA, // Solo trae las órdenes que están servidas
-    },
-    order: {
-      fechaHora: 'ASC',
-    },
-    relations: ['mesa', 'empleado'], // Cargamos la mesa y el empleado
+    relations: ['mesa', 'empleado', 'detalles', 'detalles.menuItem'],
+    order: { fechaHora: 'DESC' }, // de la más reciente a la más antigua
   });
 }
 
-  // Métodos que implementaremos en el futuro si es necesario
-  findAll() {
-    return this.ordenRepository.find({ relations: ['mesa', 'empleado', 'detalles', 'detalles.menuItem'] });
-  }
-
-  findOne(id: string) {
-    return `This action returns a #${id} ordene`;
-  }
-
-  remove(id: string) {
-    return `This action removes a #${id} ordene`;
-  }
 }

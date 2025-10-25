@@ -12,12 +12,14 @@ import { InventarioModule } from './inventario/inventario.module';
 import { MesasModule } from './mesas/mesas.module';
 import { MenuModule } from './menu/menu.module';
 import { OrdenesModule } from './ordenes/ordenes.module';
+import { AuthModule } from './auth/auth.module';
 
 // Entidades
 import { Empleado } from './empleados/entities/empleado.entity';
 import { Insumo } from './inventario/entities/insumo.entity';
 import { Mesa } from './mesas/entities/mesa.entity';
 import { MenuItem } from './menu/entities/menu-item.entity';
+import { MenuInsumo } from './menu/entities/menu-insumo.entity';
 import { Orden } from './ordenes/entities/ordene.entity';
 import { DetalleOrden } from './ordenes/entities/detalle-orden.entity';
 
@@ -31,16 +33,25 @@ import { DetalleOrden } from './ordenes/entities/detalle-orden.entity';
       username: process.env.DB_USERNAME,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_DATABASE,
-      // Añadimos todas las entidades nuevas a la lista
-      entities: [Empleado, Insumo, Mesa, MenuItem, Orden, DetalleOrden],
+      // ✅ añadimos todas las entidades, incluyendo MenuInsumo
+      entities: [
+        Empleado,
+        Insumo,
+        Mesa,
+        MenuItem,
+        MenuInsumo, // 👈 importante
+        Orden,
+        DetalleOrden,
+      ],
       synchronize: true,
     }),
-    // Añadimos todos los módulos nuevos
+    // ✅ módulos
     EmpleadosModule,
     InventarioModule,
     MesasModule,
     MenuModule,
     OrdenesModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

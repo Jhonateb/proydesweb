@@ -1,11 +1,19 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { 
+  Entity, 
+  PrimaryGeneratedColumn, 
+  Column, 
+  CreateDateColumn, 
+  UpdateDateColumn, 
+  OneToMany 
+} from 'typeorm';
+import { MenuInsumo } from './menu-insumo.entity';
 
 export enum MenuItemTipo {
   COMIDA = 'Comida',
   BEBIDA = 'Bebida',
 }
 
-@Entity('menu_items') // La tabla se llamará 'menu_items'
+@Entity('menu_items')
 export class MenuItem {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -34,4 +42,11 @@ export class MenuItem {
   
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @OneToMany(() => MenuInsumo, menuInsumo => menuInsumo.menuItem)
+  insumos: MenuInsumo[];
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+categoria: string;
+
 }

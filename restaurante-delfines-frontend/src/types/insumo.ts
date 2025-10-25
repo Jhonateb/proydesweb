@@ -1,11 +1,14 @@
 export interface Insumo {
   id: string;
   nombre: string;
-  descripcion?: string; // El '?' indica que es opcional
+  descripcion?: string;
   cantidadEnStock: number;
   unidadDeMedida: string;
   stockMinimo: number;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
+  costoUnitario?: number;
+  fechaVencimiento?: string;
+  lote?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  categoria?: string;
 }

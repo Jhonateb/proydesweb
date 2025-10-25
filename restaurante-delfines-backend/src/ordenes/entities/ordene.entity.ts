@@ -10,6 +10,7 @@ export enum OrdenEstado {
   CANCELADA = 'Cancelada',
 }
 
+
 @Entity('ordenes')
 export class Orden {
   @PrimaryGeneratedColumn('uuid')

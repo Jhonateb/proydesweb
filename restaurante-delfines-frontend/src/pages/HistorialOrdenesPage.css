@@ -1,0 +1,45 @@
+.historial-container {
+  padding: 20px;
+  color: #fff;
+}
+
+.tabla-ordenes {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  background-color: #121826;
+  color: #d9e0f0;
+}
+
+.tabla-ordenes th, .tabla-ordenes td {
+  padding: 12px;
+  border-bottom: 1px solid #2a3245;
+  text-align: left;
+}
+
+.tabla-ordenes th {
+  background-color: #1c2535;
+}
+
+.estado {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.estado-proceso {
+  background-color: #2e86de;
+}
+
+.estado-servida {
+  background-color: #00b894;
+}
+
+.estado-pagada {
+  background-color: #0984e3;
+}
+
+.estado-cancelada {
+  background-color: #d63031;
+}
